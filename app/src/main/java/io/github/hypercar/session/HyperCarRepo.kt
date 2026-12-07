@@ -3625,6 +3625,8 @@ object HyperCarRepo {
         } catch (cancelled: CancellationException) {
             // disconnect() 掐掉在途连接：正常取消，不算失败（也不要把 Failed 写进快照）
             throw cancelled
+        } catch (t: MercedesEndpointTimeout) {
+            fail(t.message ?: "MBUX 未下发 0x4301", allowReconnect = false)
         } catch (t: Throwable) {
             fail("会话异常: ${t.message}")
         } finally {
@@ -6218,6 +6220,7 @@ object HyperCarRepo {
             val waitingSince = SystemClock.elapsedRealtime()
             var progressAt = waitingSince + ENDPOINT_PROGRESS_MILLIS
             var partialKey: String? = null
+            var mercedesCredentialsAt: Long? = null
             var advertisedSsid: String? = null
             var selectedInvite: CtrlInvitation<Network>? = null
             suspend fun selectCtrlEndpoint(): CarPlayEndpoint? {
@@ -6247,6 +6250,21 @@ object HyperCarRepo {
             // 网段主动扫描也只在「当前 SSID 就是车机热点」且还没扫过时做一次
             val localScanned = HashSet<String>()
             while (usable == null) {
+                if (headUnitProfile.id == HeadUnitProfiles.MERCEDES_MBUX.id) {
+                    val credentials = lastSeen.get()?.ssid
+                    if (credentials != null) {
+                        val nowMs = SystemClock.elapsedRealtime()
+                        val since = mercedesCredentialsAt ?: nowMs.also { mercedesCredentialsAt = it }
+                        if (nowMs - since >= MERCEDES_ENDPOINT_TIMEOUT_MILLIS) {
+                            throw MercedesEndpointTimeout(
+                                "MBUX 未下发 0x4301：车机仍把本机当作蓝牙电话。" +
+                                    "请在车机删除本机蓝牙电话配对，再用无线 CarPlay 重新配对后重试",
+                            )
+                        }
+                    } else {
+                        mercedesCredentialsAt = null
+                    }
+                }
                 if (coordinator.isListening) connectionDiagnostics.mark(diagnosticId, ConnectionDiagnostics.Stage.BLUETOOTH_LISTENING)
                 if (coordinator.isSessionActive) connectionDiagnostics.mark(diagnosticId, ConnectionDiagnostics.Stage.IAP2_STARTED)
                 if (boundNetwork != null) connectionDiagnostics.mark(diagnosticId, ConnectionDiagnostics.Stage.WIFI_BOUND)
@@ -7048,6 +7066,7 @@ object HyperCarRepo {
      * 永远等不到（拆链还会把车机侧的等待计时反复清零）。窗口内链路保持、每 15s 报进度。
      */
     private const val ENDPOINT_TIMEOUT_MILLIS = 300_000L
+    private const val MERCEDES_ENDPOINT_TIMEOUT_MILLIS = 45_000L
     private const val WIFI_RETRY_INVITATION_MS = 60_000L
     private const val WIFI_LOSS_CREDENTIAL_WAIT_MILLIS = 12_000L
 
@@ -7324,3 +7343,5 @@ object HyperCarRepo {
         return if (launched) shellStatus else "已跳过过期 CarWith 启动 attempt=$attempt"
     }
 }
+
+private class MercedesEndpointTimeout(message: String) : IllegalStateException(message)

@@ -119,7 +119,7 @@ data class HeadUnitProfile(
         "bmw_id6" -> copy(nbtAudioFirst = true, mbuxScreenBootstrap = false,
             id9ScreenBootstrap = false, useScreenResourceLifecycle = true, allowOutboundIap2 = false)
         "mercedes_mbux" -> copy(nbtAudioFirst = false, mbuxScreenBootstrap = false,
-            id9ScreenBootstrap = false, useScreenResourceLifecycle = true)
+            id9ScreenBootstrap = false, useScreenResourceLifecycle = true, dropProfilesBeforeIap2 = true)
         // Hangsheng can accept TCP on the retained AP before this CarPlay session is ready.
         HeadUnitProfiles.TOYOTA_WILDLANDER_ID -> copy(requireAirplayActivation = true,
             requireFreshCtrlInvite = false, fallbackAirplayPorts = listOf(7000), nbtAudioFirst = false,
@@ -373,7 +373,7 @@ object HeadUnitProfiles {
         openEaSessions = false,
         sendTransportIdentifier = true,
         replyPowerUpdates = true,
-        dropProfilesBeforeIap2 = false,
+        dropProfilesBeforeIap2 = true,
         allowOutboundIap2 = true,
         abortWhenCarPlayWindowClosed = false,
         preferMdnsAirplay = true,

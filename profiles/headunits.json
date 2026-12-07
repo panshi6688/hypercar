@@ -236,7 +236,7 @@
       "openEaSessions": false,
       "sendTransportIdentifier": true,
       "replyPowerUpdates": true,
-      "dropProfilesBeforeIap2": false,
+      "dropProfilesBeforeIap2": true,
       "allowOutboundIap2": true,
       "abortWhenCarPlayWindowClosed": false,
       "preferMdnsAirplay": true,

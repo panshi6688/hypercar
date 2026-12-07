@@ -73,9 +73,12 @@ object CarProfileGuard {
     /** 开始监听车机的 HFP/A2DP 连接事件（幂等）。 */
     @Synchronized fun start(context: Context, log: (String) -> Unit) {
         logSink = log
-        if (receiver != null) return
         val app = context.applicationContext
         appContext = app
+        if (receiver != null) {
+            reassert(app)
+            return
+        }
         fun log(msg: String) = logSink?.invoke(msg)
         val r = object : BroadcastReceiver() {
             override fun onReceive(ctx: Context?, intent: Intent?) {
@@ -118,6 +121,16 @@ object CarProfileGuard {
         enabled = true
         receiver = r
         log("BT-GUARD: 已开始拦截车机的 HFP/A2DP（${knownCar() ?: "车机未知，等 ACL 锁定"}）")
+        reassert(app)
+    }
+
+    private fun reassert(app: Context) {
+        knownCar()?.let { address ->
+            runCatching {
+                (app.getSystemService(Context.BLUETOOTH_SERVICE) as? android.bluetooth.BluetoothManager)
+                    ?.adapter?.getRemoteDevice(address)
+            }.getOrNull()?.let { device -> onCarConnected(app, device, address) }
+        }
     }
 
     @Synchronized fun stop() {

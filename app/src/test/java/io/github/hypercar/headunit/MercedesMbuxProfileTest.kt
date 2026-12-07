@@ -38,7 +38,7 @@ class MercedesMbuxProfileTest {
         assertTrue(profile.sendTransportIdentifier)
         assertTrue(profile.replyPowerUpdates)
         assertFalse(profile.openEaSessions)
-        assertFalse(profile.dropProfilesBeforeIap2)
+        assertTrue(profile.dropProfilesBeforeIap2)
         assertNull(profile.touchDisplay)
         assertFalse(profile.validatesDeviceId)
         assertFalse(ReceiverCompatibility.isDesktopReceiver(profile.id, "MB_E-P-4 Mercedes-Benz"))

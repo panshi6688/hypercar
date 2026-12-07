@@ -1,6 +1,6 @@
-﻿# HyperCar —— 每次 push 自动构建**正式签名**的 Release APK；
-# **提交信息带 `[release]`（或 `[publish]`）时才发布 GitHub Release**，其余 push 只进 Artifacts。
-# **提交信息带 `[skip ci]` 时整条流水线不跑**（只改文档/注释时用）。
+﻿# HyperCar —— 手动 Run workflow 构建**正式签名**的 Release APK（本 fork 已关闭 push 触发，
+# 日常改动由 build-debug.yml 出 debug 包）。手动运行不勾选 publish 时只进 Artifacts。
+# **提交信息带 `[release]`（或 `[publish]`）时才发布 GitHub Release**。
 #
 # 与 CarDeck CI 的差异：构建前多一步 **Rust 核心层交叉编译**（cargo-ndk →
 # app/src/main/jniLibs/arm64-v8a/libhypercar_core.so），其余发布判定/签名闸门/
@@ -30,8 +30,6 @@
 name: Build Release APK
 
 on:
-  push:
-    branches: ['**'] # 任何分支的推送都出包；是否发布 Release 由提交信息里的 [release] 决定
   workflow_dispatch:
     inputs:
       publish:
